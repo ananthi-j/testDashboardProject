@@ -1,0 +1,8 @@
+vue@2
+ag-grid-vue
+ag-grid-community
+chart.js
+vue-toastification@2
+tailwindcss
+postcss
+autoprefixer

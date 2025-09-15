@@ -1,36 +1,30 @@
-# Stage 1: Build the SPA
+# Stage 1: Build Vue app
 FROM node:18-alpine AS build
 
 # Set working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json/yarn.lock first (for caching)
+# Copy package files and install dependencies
 COPY package*.json ./
-# Or if using yarn:
-# COPY package.json yarn.lock ./
-
-# Install dependencies
 RUN npm install
-# Or: RUN yarn install
 
-# Copy the rest of the source code
+# Copy all source files
 COPY . .
 
-# Build the production bundle
+# Build the project
 RUN npm run build
 
+# Debug: list contents of build folder
+# RUN ls -la /app/dist
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine
 
-# Remove default nginx content
-RUN rm -rf /usr/share/nginx/html/*
+# Copy built files from Stage 1 to Nginx's html folder
+COPY --from=build /app/dist /usr/share/nginx/html
 
-# Copy built app from stage 1
-COPY --from=build /app/build /usr/share/nginx/html
-
-# Copy custom nginx config (for SPA routing)
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
+# Expose port 80
 EXPOSE 80
+
+# Start Nginx
 CMD ["nginx", "-g", "daemon off;"]
